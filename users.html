@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все студенты — STARProject</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { oilBlue: '#002147', energyOrange: '#FF8C00', deepDark: '#001529' } } }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #001529; color: white; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .user-card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.06); }
+        .input-search { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1rem; padding: 0.75rem 1.25rem; outline: none; transition: all 0.2s; width: 100%; }
+        .input-search:focus { border-color: #FF8C00; background: rgba(255, 255, 255, 0.08); }
+    </style>
+</head>
+<body class="min-h-screen bg-oilBlue">
+
+    <!-- Side Nav -->
+    <aside class="fixed left-0 top-0 h-full w-20 md:w-64 glass border-r border-white/5 flex flex-col p-6 z-50">
+        <div class="text-xl font-800 mb-12">STAR<span class="text-energyOrange">.</span></div>
+        <nav class="space-y-4 flex-1">
+            <a href="index.html" class="flex items-center gap-4 hover:bg-white/5 p-3 rounded-xl transition text-gray-400"><i class="fa-solid fa-house"></i> <span class="hidden md:inline">Главная</span></a>
+            <a href="dashboard.html" class="flex items-center gap-4 hover:bg-white/5 p-3 rounded-xl transition text-gray-400"><i class="fa-solid fa-users"></i> <span class="hidden md:inline">Мэтчи</span></a>
+            <a href="#" class="flex items-center gap-4 bg-energyOrange p-3 rounded-xl text-white font-bold"><i class="fa-solid fa-magnifying-glass"></i> <span class="hidden md:inline">Студенты</span></a>
+            <a href="chat.html" class="flex items-center gap-4 hover:bg-white/5 p-3 rounded-xl transition text-gray-400"><i class="fa-solid fa-message"></i> <span class="hidden md:inline">Сообщения</span></a>
+            <a href="profile.html" class="flex items-center gap-4 hover:bg-white/5 p-3 rounded-xl transition text-gray-400"><i class="fa-solid fa-user-pen"></i> <span class="hidden md:inline">О себе</span></a>
+        </nav>
+        <div class="pt-6 border-t border-white/10">
+            <a href="index.html" onclick="localStorage.clear()" class="flex items-center gap-4 text-gray-500 hover:text-white transition"><i class="fa-solid fa-right-from-bracket"></i> <span class="hidden md:inline">Выход</span></a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-20 md:ml-64 p-6 md:p-12">
+        <header class="mb-12">
+            <h1 class="text-3xl font-800 mb-4">Все <span class="text-energyOrange">студенты</span></h1>
+            <p class="text-gray-400 mb-8">Зарегистрированные пользователи УГНТУ, ищущие жилье.</p>
+            
+            <!-- Search & Filters -->
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                    <input type="text" id="searchInput" placeholder="Поиск по имени или факультету..." class="input-search pl-12" onkeyup="filterUsers()">
+                </div>
+                <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                    <select id="courseFilter" class="glass px-4 py-2 rounded-xl text-xs font-bold bg-[#001529] outline-none border-white/10" onchange="filterUsers()">
+                        <option value="">Все курсы</option>
+                        <option value="1">1 курс</option>
+                        <option value="2">2 курс</option>
+                        <option value="3">3 курс</option>
+                        <option value="4">4 курс</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Users Grid -->
+        <div id="usersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- User cards will be injected here -->
+        </div>
+
+        <div id="noResults" class="hidden text-center py-20 opacity-50">
+            <i class="fa-solid fa-user-slash text-4xl mb-4"></i>
+            <p>Студенты не найдены</p>
+        </div>
+    </main>
+
+    <script>
+        const AllUsers = [
+            { name: 'Дамир Алижанов', course: '2', faculty: 'ФТТ', bio: 'Ищу соседа на ФТТ, спокойный.', habits: ['Не курит', 'Чистота'], gender: 'M' },
+            { name: 'Виктория Р.', course: '3', faculty: 'ИНБ', bio: 'Люблю готовить, ищу девочку для съема.', habits: ['Животные', 'Спорт'], gender: 'F' },
+            { name: 'Ролан Рысбаев', course: '4', faculty: 'ФАДЭТ', bio: 'В основном учусь, дома только сплю.', habits: ['Тишина'], gender: 'M' },
+            { name: 'Алина М.', course: '1', faculty: 'ГНФ', bio: 'Первый курс, ищу жилье поближе к 1 корпусу.', habits: ['Не курит'], gender: 'F' },
+            { name: 'Лев Черепанов', course: '2', faculty: 'ИТИ', bio: 'Программист, ищу соседа с похожими интересами.', habits: ['Игры', 'Код'], gender: 'M' },
+            { name: 'Диана К.', course: '3', faculty: 'АСФ', bio: 'Архитектор, дома много черчу.', habits: ['Чистота', 'Тишина'], gender: 'F' },
+            { name: 'Артем Воробьев', course: '4', faculty: 'ФТТ', bio: 'Тимлид проекта, ищу соседа-разработчика.', habits: ['Код', 'Кофе'], gender: 'M' },
+            { name: 'София Л.', course: '2', faculty: 'ИНБ', bio: 'Дружелюбная, люблю растения.', habits: ['Животные'], gender: 'F' }
+        ];
+
+        function renderUsers(users) {
+            const grid = document.getElementById('usersGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (users.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            grid.innerHTML = users.map(u => `
+                <div class="user-card glass p-6 rounded-3xl transition-all duration-300">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-2xl ${u.gender === 'M' ? 'bg-blue-500/20 text-blue-400' : 'bg-pink-500/20 text-pink-400'} flex items-center justify-center font-bold border border-white/5">
+                            ${u.name[0]}
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-sm truncate">${u.name}</h3>
+                            <p class="text-[9px] text-gray-500 uppercase">${u.faculty} • ${u.course} КУРС</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mb-4 line-clamp-2 h-8">${u.bio}</p>
+                    <div class="flex flex-wrap gap-1 mb-6 h-5 overflow-hidden">
+                        ${u.habits.map(h => `<span class="bg-white/5 px-2 py-0.5 rounded text-[8px] border border-white/5">${h}</span>`).join('')}
+                    </div>
+                    <button onclick="window.location.href='chat.html'" class="w-full bg-white/5 border border-white/10 py-2.5 rounded-xl text-xs font-bold hover:bg-energyOrange hover:border-energyOrange transition">
+                        Профиль
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const course = document.getElementById('courseFilter').value;
+            
+            const filtered = AllUsers.filter(u => {
+                const matchesSearch = u.name.toLowerCase().includes(search) || u.faculty.toLowerCase().includes(search);
+                const matchesCourse = course === "" || u.course === course;
+                return matchesSearch && matchesCourse;
+            });
+            
+            renderUsers(filtered);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUsers(AllUsers);
+        });
+    </script>
+</body>
+</html>
